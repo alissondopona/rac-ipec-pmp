@@ -36,12 +36,12 @@ glimpse(dat)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~ Selecting the data
 
-dat <- data.frame(dat[,c(2,6,8,16,20,21,22,36,37,38,39,42,46,69,70,71,76)])
+dat <- data.frame(dat[,c(2,6,8,16,20,21,22,36,37,38,39,42,46,69,70,71,72,74,76)])
 glimpse(dat)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~ Renaming the variables
 
-colnames(dat) <- c("fai","cidade","trecho","tipo.monitoramento", "data", "lat", "long", "condicao","cond.corporea","int.fisica","pres.oleo", "cod","cond.final", "ofai.sexo","ofai.estag.desenv","ofai.classe","ofai.sp")
+colnames(dat) <- c("fai","cidade","trecho","tipo.monitoramento", "data", "lat", "long", "condicao","cond.corporea","int.fisica","pres.oleo", "cod","cond.final", "ofai.sexo","ofai.estag.desenv","ofai.classe","ofai.ordem", "ofai.familia", "ofai.sp")
 
 # ~~~~~~~~~~~~~~~~~~~~~~~ Re coding the variable
 dat$data <- as.Date(dat$data, format = "%d/%m/%Y")
@@ -56,6 +56,7 @@ dat$tri <- ifelse(dat$mes<=3 & dat$mes>=1,1,
 dat$mes <- as.factor(dat$mes)
 dat$ano <- as.factor(dat$ano)
 dat$tri <- as.factor(dat$tri)
+dat$cod <- as.factor(dat$cod)
 
 # ~~~~~~~~~~~~~~~~~~~~~~~ Exploring the data
 
@@ -111,125 +112,201 @@ ggsave("Output/sp_ano.png",
        width = 10)
 
 # --
-ggplot(dat, aes(y = fct_rev(fct_infreq(ofai.sp)))) +
-  geom_bar() +
-  facet_grid(~cidade) +
-  labs(x = "Frequência de encalhe",
-       y = "Espécie") +
-  theme_bw()+
-  theme(axis.text.y = element_text(face = "italic"))
-
-ggsave("Output/sp_cidade.png",
-       dpi = 300,
-       height = 4,
-       width = 9)
-  
-# --
-ggplot(dat, aes(x = estag.desenv)) +
+dat$ofai.estag.desenv <- factor(dat$ofai.estag.desenv,
+                                levels = c("Feto", 
+                                  "Filhote", 
+                                  "Juvenil",
+                                  "Adulto", 
+                                  "Indeterminado"))
+ggplot(dat, aes(x = ofai.estag.desenv)) +
   geom_bar() +
   labs(x = "Estágio de desenvoldimento",
        y = "Frequência de encalhe") +
   theme_bw() 
 
-ggplot(dat, aes(x = ano)) +
-  geom_bar() +
-  facet_grid(~estag.desenv)+ 
-  labs(x = "Estágio de desenvoldimento",
-       y = "Frequência de encalhe") +
-  theme_bw()
-
-ggplot(dat, aes(x = ano)) +
-  geom_bar() +
-  facet_grid(~cod) +
-  labs(x = "Estágio de desenvoldimento",
-       y = "Frequência de encalhe") +
-  theme_bw()
-
-# ~~~~~~~~~~~~~~~~~~~~~~~ Spheniscus magellanicus
-dat_pingu <- dat |> 
-  filter(ofai.sp == "Spheniscus magellanicus")
-
-dat_pingu |> 
-  group_by(ano) |> 
-  summarise(count = n()) |> 
-  ggplot(aes(x = ano, y = count, group = 1)) + 
-  geom_point() +
-  geom_line()+
-  labs(x = "Ano",
-       y = "Frequência de ocorrência") +
-  theme_bw()
-
-ggsave("Output/sm_ano.png",
+ggsave("Output/cod_geral.png",
        dpi = 300,
        height = 3,
        width = 4)
 
-# -- 
-dat_pingu |> 
-  group_by(ano, cidade, cod) |> 
-  summarise(count = n()) |> 
-  ggplot(aes(x = ano, y = count, group = 1)) + 
-  geom_point() +
-  geom_line()+
-  labs(x = "Ano",
-       y = "Frequência de ocorrência") +
-  facet_grid(cod~cidade) +
+
+ggplot(dat, aes(x = cod, colour = cod, fill = cod)) +
+  geom_bar() +
+  scale_color_viridis_d(option = "viridis")+
+  scale_fill_viridis_d(option = "viridis")+
+  facet_grid(~ano) +
+  labs(x = "Condição corpórea",
+       y = "Frequência de encalhe",
+       color = "Cód",
+       fill = "Cód") +
   theme_bw()
 
-ggsave("Output/sp_ano_cidade.png",
+ggsave("Output/cod_ano.png",
        dpi = 300,
-       height = 8,
-       width = 7)
+       height = 3,
+       width = 11)
 
-# ~~~~~~~~~~~~~~~~~~~~~~~ Turtle
+# ~~~~~~~~~~~~~~~~~~~~~~~ 5 espécies com maior ocorrência
+  dat_sp <- dat |> 
+    filter(ofai.sp %in% c(
+           "Spheniscus magellanicus",
+           "Chelonia mydas",
+           "Pontoporia blaivillei",
+           "Caretta caretta",
+           "Sula leucogaster",
+           "Puffinus puffinus")
+           )
+
+# Por ano
+dat_sp |> 
+  group_by(ano,
+           ofai.sp) |> 
+  summarise(count = n()) |> 
+  ggplot(aes(x = ano, 
+             y = count, 
+             color = ofai.sp,
+             group = ofai.sp)) + 
+  geom_point() +
+  geom_line()+
+  scale_color_viridis_d(option = "viridis")+
+  labs(x = "Ano", 
+       y = "Frequência de ocorrência",
+       color = "Espécies")+
+  theme_bw() +
+  theme(legend.text = element_text(face = "italic")) 
+
+
+ggsave("Output/sp_por_ano.png",
+       dpi = 300,
+       height = 3,
+       width = 5)
+
+
+# Por Mês
+dat_sp |> 
+  group_by(mes,
+           ofai.sp,
+           ano) |> 
+  summarise(count = n()) |> 
+  ggplot(aes(x = mes, 
+             y = count, 
+             color = ofai.sp,
+             group = ofai.sp)) + 
+  geom_point() +
+  geom_line()+
+  scale_color_viridis_d(option = "viridis")+
+  labs(title = "Encalhe mensal das cinco espécies com maior ocorrência",
+       x = "Ano", 
+       y = "Frequência de ocorrência",
+       caption = "Fonte: SIMBA",
+       color = "Espécies")+
+  facet_grid(ano ~ . ,
+             scales = "free") +
+  theme_minimal()+
+  theme(legend.text = element_text(face = "italic")) 
+
+  
+ggsave("Output/sp_por_mes.png",
+       dpi = 300,
+       height = 5,
+       width = 6)
+  
+  
+  
+  # ~~~~~~~~~~~~~~~~~~~~~~~ Turtle
 
 dat_tarta <- dat |> 
   filter(ofai.classe == "Reptilia")
 
-ggplot(dat_tarta, aes( x = ano))+
-  geom_bar() +
-  facet_wrap(~ofai.sp,
-             scale = 'free') +
-  labs(x = "Ano",
-       y = " Frequência de encalhe") +
-  theme_bw()
+dat_tarta |> 
+  group_by(mes,
+           ofai.sp,
+           ano) |> 
+  summarise(count = n()) |> 
+  ggplot(aes(x = mes, 
+             y = count, 
+             color = ofai.sp,
+             group = ofai.sp)) + 
+  geom_point() +
+  geom_line()+
+  scale_color_viridis_d(option = "inferno")+
+  labs(title = "Encalhe mensal de Tartarugas",
+       x = "Ano", 
+       y = "Frequência de ocorrência",
+       caption = "Fonte: SIMBA",
+       color = "Espécies")+
+  facet_grid(ano ~ . ,
+             scales = "free") +
+  theme_minimal()+
+  theme(legend.text = element_text(face = "italic")) 
+
 
 ggsave("Output/sp_tarta.png",
        dpi = 300,
-       height = 6,
+       height = 5,
        width = 6)
-# ~~~~~~~~~~~~~~~~~~~~~~~ Aves
+# ~~~~~~~~~~~~~~~~~~~~~~~ Procellariiformes
 
-dat_ave <- dat |> 
-  filter(ofai.classe == "Aves")
+dat_proc <- dat |> 
+  filter(ofai.ordem == "Procellariiformes")
 
-ggplot(dat_ave, aes( x = ano))+
-  geom_bar() +
-  facet_wrap(~ofai.sp,
-             scale = 'free') +
-  labs(x = "Ano",
-       y = " Frequência de encalhe") +
-  theme_bw()
+dat_proc |> 
+  group_by(mes,
+           ofai.sp,
+           ano) |> 
+  summarise(count = n()) |> 
+  ggplot(aes(x = mes, 
+             y = count, 
+             color = ofai.sp,
+             group = ofai.sp)) + 
+  geom_point() +
+  geom_line()+
+  scale_color_brewer(palette = "Accent")+
+  labs(title = "Encalhe mensal de aves da ordem dos Procellariiformes",
+       x = "Ano", 
+       y = "Frequência de ocorrência",
+       caption = "Fonte: SIMBA",
+       color = "Espécies")+
+  facet_grid(ano ~ . ,
+             scales = "free") +
+  theme_minimal()+
+  theme(legend.text = element_text(face = "italic")) 
+
 
 
 ggsave("Output/sp_aves.png",
        dpi = 300,
-       height = 9,
-       width = 9)
-# ~~~~~~~~~~~~~~~~~~~~~~~ Mammals
+       height = 5,
+       width = 6)
+# ~~~~~~~~~~~~~~~~~~~~~~~ Mammalia
 
 dat_mamma <- dat |> 
   filter(ofai.classe == "Mammalia")
 
-ggplot(dat_mamma, aes( x = ano))+
-  geom_bar() +
-  facet_wrap(~ofai.sp,
-             scale = 'free') +
-  labs(x = "Ano",
-       y = " Frequência de encalhe") +
-  theme_bw()
+dat_mamma |> 
+  group_by(mes,
+           ofai.sp,
+           ano) |> 
+  summarise(count = n()) |> 
+  ggplot(aes(x = mes, 
+             y = count, 
+             color = ofai.sp,
+             group = ofai.sp)) + 
+  geom_point() +
+  geom_line()+
+  scale_color_brewer(palette = "Set3")+
+  labs(title = "Encalhe mensal de mamíferos",
+       x = "Ano", 
+       y = "Frequência de ocorrência",
+       caption = "Fonte: SIMBA",
+       color = "Espécies")+
+  facet_grid(ano ~ . ,
+             scales = "free") +
+  theme_minimal()+
+  theme(legend.text = element_text(face = "italic")) 
+
   
-ggsave("Output/sp_tarta.png",
+ggsave("Output/sp_mamiferos.png",
        dpi = 300,
-       height = 6,
+       height = 5,
        width = 6)
