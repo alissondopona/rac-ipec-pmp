@@ -90,7 +90,7 @@ ggplot(dat, aes(x = ano)) +
   geom_bar() +
   facet_grid(~ofai.classe) +
   labs(x = "Ano",
-       y = "Frequência de encalhe") +
+       y = "Número de encalhe") +
   theme_bw()
 
 ggsave("Output/classe_ano.png",
@@ -101,7 +101,7 @@ ggsave("Output/classe_ano.png",
 ggplot(dat, aes(y = fct_rev(fct_infreq(ofai.sp)))) +
   geom_bar() +
   facet_grid(~ano) +
-  labs(x = "Frequência de encalhe",
+  labs(x = "Número de encalhe",
        y = "Espécie") +
   theme_bw() +
   theme(axis.text.y = element_text(face = "italic")) 
@@ -121,7 +121,7 @@ dat$ofai.estag.desenv <- factor(dat$ofai.estag.desenv,
 ggplot(dat, aes(x = ofai.estag.desenv)) +
   geom_bar() +
   labs(x = "Estágio de desenvoldimento",
-       y = "Frequência de encalhe") +
+       y = "Número de encalhe") +
   theme_bw() 
 
 ggsave("Output/cod_geral.png",
@@ -136,7 +136,7 @@ ggplot(dat, aes(x = cod, colour = cod, fill = cod)) +
   scale_fill_viridis_d(option = "viridis")+
   facet_grid(~ano) +
   labs(x = "Condição corpórea",
-       y = "Frequência de encalhe",
+       y = "Número de encalhe",
        color = "Cód",
        fill = "Cód") +
   theme_bw()
@@ -169,8 +169,8 @@ dat_sp |>
   geom_point() +
   geom_line()+
   scale_color_viridis_d(option = "viridis")+
-  labs(x = "Ano", 
-       y = "Frequência de ocorrência",
+  labs(x = "Mês", 
+       y = "Número de encalhe",
        color = "Espécies")+
   theme_bw() +
   theme(legend.text = element_text(face = "italic")) 
@@ -196,8 +196,8 @@ dat_sp |>
   geom_line()+
   scale_color_viridis_d(option = "viridis")+
   labs(title = "Encalhe mensal das cinco espécies com maior ocorrência",
-       x = "Ano", 
-       y = "Frequência de ocorrência",
+       x = "Mês", 
+       y = "Número de encalhe",
        caption = "Fonte: SIMBA",
        color = "Espécies")+
   facet_grid(ano ~ . ,
@@ -231,8 +231,8 @@ dat_tarta |>
   geom_line()+
   scale_color_viridis_d(option = "inferno")+
   labs(title = "Encalhe mensal de Tartarugas",
-       x = "Ano", 
-       y = "Frequência de ocorrência",
+       x = "Mês", 
+       y = "Número de encalhe",
        caption = "Fonte: SIMBA",
        color = "Espécies")+
   facet_grid(ano ~ . ,
@@ -263,8 +263,8 @@ dat_proc |>
   geom_line()+
   scale_color_brewer(palette = "Accent")+
   labs(title = "Encalhe mensal de aves da ordem dos Procellariiformes",
-       x = "Ano", 
-       y = "Frequência de ocorrência",
+       x = "Mês", 
+       y = "Número de encalhe",
        caption = "Fonte: SIMBA",
        color = "Espécies")+
   facet_grid(ano ~ . ,
@@ -296,8 +296,8 @@ dat_mamma |>
   geom_line()+
   scale_color_brewer(palette = "Set3")+
   labs(title = "Encalhe mensal de mamíferos",
-       x = "Ano", 
-       y = "Frequência de ocorrência",
+       x = "Mês", 
+       y = "Número de encalhe",
        caption = "Fonte: SIMBA",
        color = "Espécies")+
   facet_grid(ano ~ . ,
